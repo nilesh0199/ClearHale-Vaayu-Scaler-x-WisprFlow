@@ -24,6 +24,10 @@ import {
   Coins,
   ShieldCheck,
   Check,
+  Mic,
+  Utensils,
+  Keyboard,
+  Sparkles,
 } from 'lucide-react';
 
 export function HouseholdStep() {
@@ -230,6 +234,74 @@ export function HouseholdStep() {
                   }`}
                 >
                   {b.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 6. Voice Consultation Mode */}
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <label className="text-xs font-semibold text-muted uppercase tracking-wider block">
+              Voice Mode (बोलने का तरीका)
+            </label>
+            <span className="text-[10px] font-bold text-teal-accent flex items-center gap-1">
+              <Sparkles className="w-3 h-3" /> Voice-First Bharat
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {[
+              {
+                id: 'tap',
+                label: 'Tap to Speak',
+                sub: 'Orb tap each time (Mobile)',
+                icon: Mic,
+              },
+              {
+                id: 'kitchen_handsfree',
+                label: 'Kitchen Mode',
+                sub: 'Hands-free while cooking',
+                icon: Utensils,
+              },
+              {
+                id: 'hotkey',
+                label: 'Desktop Hotkey',
+                sub: 'Press Alt+V anywhere',
+                icon: Keyboard,
+              },
+            ].map((v) => {
+              const active = (profile.voice?.triggerMode || 'tap') === v.id;
+              const Icon = v.icon;
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() =>
+                    updateProfile({
+                      voice: {
+                        ...(profile.voice || {
+                          enabled: true,
+                          autoSend: true,
+                          autoReadReplies: true,
+                          speechRate: 1.1,
+                          readBothBilingual: false,
+                        }),
+                        triggerMode: v.id as any,
+                      },
+                    })
+                  }
+                  className={`min-h-[50px] p-2.5 rounded-card border text-left transition-all flex flex-col justify-between cursor-pointer ${
+                    active
+                      ? 'border-teal-accent bg-teal-light text-teal-accent ring-1 ring-teal-accent'
+                      : 'border-card-border bg-card text-foreground hover:border-teal-accent/40'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 w-full">
+                    <span className="text-xs font-bold">{v.label}</span>
+                    <Icon className="w-3.5 h-3.5 text-teal-accent shrink-0" />
+                  </div>
+                  <span className="text-[10px] text-muted leading-tight mt-0.5">{v.sub}</span>
                 </button>
               );
             })}

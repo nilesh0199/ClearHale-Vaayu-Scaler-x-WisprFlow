@@ -112,13 +112,17 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   const { profile, updateProfile, activeTab } = useApp();
 
   // Settings with fallbacks
-  const voiceSettings: VoiceSettings = profile.voice || {
+  const voiceSettings: VoiceSettings = {
     enabled: true,
     autoSend: true,
-    autoReadReplies: false,
-    speechRate: 1.2,
+    autoReadReplies: true,
+    speechRate: 1.1,
     readBothBilingual: false,
     preferredVoiceURI: undefined,
+    triggerMode: 'tap',
+    enginePreference: 'inbuilt',
+    desktopHotkey: 'Alt+V',
+    ...(profile.voice || {}),
   };
 
   const updateVoiceSettings = useCallback(
@@ -986,6 +990,29 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       speakNextSentence,
     ]
   );
+
+  // -------------------------------------------------------------
+  // Global Desktop Hotkey Listener (Alt+V) & Wispr Flow Trigger
+  // -------------------------------------------------------------
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Hotkey: Alt+V
+      const isAltV = e.altKey && (e.key === 'v' || e.key === 'V');
+      if (isAltV) {
+        e.preventDefault();
+        if (listeningState === 'listening') {
+          stopListening();
+        } else {
+          startListening();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [listeningState, startListening, stopListening]);
 
   return (
     <VoiceContext.Provider

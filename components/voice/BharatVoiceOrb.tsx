@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Mic, MicOff, Volume2, VolumeX, AlertOctagon, PhoneCall, Sparkles, ArrowRight, RotateCcw } from 'lucide-react';
+import { Mic, MicOff, Volume2, VolumeX, AlertOctagon, PhoneCall, Sparkles, ArrowRight, RotateCcw, Utensils, Keyboard } from 'lucide-react';
 import { useApp, AppTab } from '@/context/AppContext';
 import { useVoice, splitIntoSentences } from '@/context/VoiceContext';
 import { routeVoiceIntent, VoiceIntentResult } from '@/lib/voiceIntentRouter';
@@ -36,6 +36,8 @@ export function BharatVoiceOrb({ className = '', onNavigateTab }: BharatVoiceOrb
     stopSpeech,
     currentSentenceIndex,
     currentSentences,
+    voiceSettings,
+    updateVoiceSettings,
   } = useVoice();
 
   const shouldReduceMotion = useReducedMotion();
@@ -77,7 +79,22 @@ export function BharatVoiceOrb({ className = '', onNavigateTab }: BharatVoiceOrb
 
     // 1. Spoken Audio Feedback: read the verdict aloud in the detected language
     const speechId = `vayu-${Date.now()}`;
-    speakText(speechId, result.spokenResponse);
+    speakText(speechId, result.spokenResponse, {
+      onDone: () => {
+        // Kitchen Mode (Hands-free): Automatically resumes listening for follow-up questions
+        if (voiceSettings.triggerMode === 'kitchen_handsfree') {
+          setTimeout(() => {
+            startListening({
+              onFinal: (finalText) => {
+                if (finalText.trim()) {
+                  handleQuery(finalText);
+                }
+              },
+            });
+          }, 1200);
+        }
+      },
+    });
 
     // 2. State & Navigation Synchronization
     if (result.intent === 'EMERGENCY') {
@@ -123,15 +140,63 @@ export function BharatVoiceOrb({ className = '', onNavigateTab }: BharatVoiceOrb
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-teal-500/10 blur-3xl pointer-events-none rounded-full" />
 
       {/* Header Badge */}
-      <div className="flex items-center justify-between gap-2 mb-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-700 dark:text-teal-300 text-xs font-semibold tracking-wide">
-          <Sparkles className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
-          <span>ClearHale Vayu (वायु) • Voice First</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-700 dark:text-teal-300 text-xs font-semibold tracking-wide">
+            <Sparkles className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+            <span>ClearHale Vayu (वायु)</span>
+          </div>
+
+          {/* Quick Mode Switcher Pill */}
+          {voiceSettings.triggerMode === 'kitchen_handsfree' ? (
+            <button
+              type="button"
+              onClick={() => updateVoiceSettings({ triggerMode: 'tap' })}
+              title="Click to switch to Tap mode"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[11px] font-bold cursor-pointer hover:bg-amber-500/30 transition-all"
+            >
+              <Utensils className="w-3 h-3 text-amber-500 animate-pulse" />
+              <span>Kitchen Mode: Hands-Free</span>
+            </button>
+          ) : voiceSettings.triggerMode === 'hotkey' ? (
+            <button
+              type="button"
+              onClick={() => updateVoiceSettings({ triggerMode: 'kitchen_handsfree' })}
+              title="Click to enable Kitchen Mode"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-500/20 border border-teal-500/40 text-teal-700 dark:text-teal-300 text-[11px] font-bold cursor-pointer hover:bg-teal-500/30 transition-all"
+            >
+              <Keyboard className="w-3 h-3 text-teal-accent" />
+              <span>Desktop Hotkey (Alt+V)</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => updateVoiceSettings({ triggerMode: 'kitchen_handsfree' })}
+              title="Click to enable Kitchen Hands-Free Mode"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium cursor-pointer hover:border-teal-accent transition-all"
+            >
+              <Mic className="w-3 h-3 text-teal-accent" />
+              <span>Tap to Speak • Alt+V for Hotkey</span>
+            </button>
+          )}
         </div>
 
-        <div className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>6 Indian Languages</span>
+        {/* Engine Attribution & Wispr Flow Sponsor Link */}
+        <div className="flex items-center gap-2 text-xs">
+          <a
+            href="https://wisprflow.ai/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Download or connect Wispr Flow for the best AI dictation"
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-900/30 border border-teal-500/30 text-teal-700 dark:text-teal-300 text-[11px] font-bold hover:bg-teal-900/50 hover:underline transition-all"
+          >
+            <Sparkles className="w-3 h-3 text-teal-700 dark:text-teal-400" />
+            <span>Powered by Wispr Flow</span>
+          </a>
+          <span className="text-xs text-muted-foreground font-medium hidden sm:flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>6 Languages</span>
+          </span>
         </div>
       </div>
 

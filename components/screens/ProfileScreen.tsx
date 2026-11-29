@@ -59,6 +59,10 @@ import {
   Lock,
   ExternalLink,
   X,
+  Sparkles,
+  ArrowRight,
+  Utensils,
+  Keyboard,
 } from 'lucide-react';
 import {
   isNotificationSupported,
@@ -1005,9 +1009,139 @@ export function ProfileScreen() {
               </p>
             )}
           </div>
+
+          {/* 7. Voice Interaction Mode (Kitchen vs Tap vs Hotkey) */}
+          <div className="py-4 sm:py-4.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs sm:text-sm font-medium text-foreground block">
+                Voice Trigger Mode (बोलने का तरीका)
+              </label>
+              <span className="text-[11px] font-semibold text-teal-accent">
+                {voiceSettings.triggerMode === 'kitchen_handsfree'
+                  ? 'Hands-Free Cooking'
+                  : voiceSettings.triggerMode === 'hotkey'
+                  ? 'Alt+V Hotkey'
+                  : 'Tap Every Time'}
+              </span>
+            </div>
+            <p className="text-xs text-muted leading-relaxed">
+              Choose how you interact: hands-free while cooking, standard tap on mobile, or desktop hotkey.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              {[
+                {
+                  id: 'tap',
+                  label: 'Tap to Speak',
+                  sub: 'Tap orb each time (Mobile)',
+                  icon: Mic,
+                },
+                {
+                  id: 'kitchen_handsfree',
+                  label: 'Kitchen Mode',
+                  sub: 'Hands-free dialogue',
+                  icon: Utensils,
+                },
+                {
+                  id: 'hotkey',
+                  label: 'Desktop Hotkey',
+                  sub: 'Press Alt+V anywhere',
+                  icon: Keyboard,
+                },
+              ].map((m) => {
+                const active = (voiceSettings.triggerMode || 'tap') === m.id;
+                const Icon = m.icon;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => updateVoiceSettings({ triggerMode: m.id as any })}
+                    className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between cursor-pointer ${
+                      active
+                        ? 'border-teal-accent bg-teal-accent/10 text-teal-950 dark:text-teal-50 shadow-xs ring-1 ring-teal-accent'
+                        : 'border-card-border bg-card text-foreground hover:border-teal-accent/40'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1 w-full mb-1">
+                      <span className="text-xs font-bold">{m.label}</span>
+                      <Icon className="w-3.5 h-3.5 text-teal-accent shrink-0" />
+                    </div>
+                    <span className="text-[10px] text-muted leading-tight">{m.sub}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 8. Voice Engine (In-Built vs Wispr Flow) */}
+          <div className="py-4 sm:py-4.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs sm:text-sm font-medium text-foreground block">
+                Speech Dictation Engine
+              </label>
+              <span className="text-[11px] font-semibold text-teal-accent">
+                {voiceSettings.enginePreference === 'wispr_flow' ? 'Wispr Flow' : 'In-Built Native'}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              {[
+                {
+                  id: 'inbuilt',
+                  label: 'In-Built Native Web Speech',
+                  sub: 'Works in browser • Zero setup',
+                },
+                {
+                  id: 'wispr_flow',
+                  label: 'Wispr Flow (Recommended)',
+                  sub: 'High accuracy • Indian accents & noise cancellation',
+                },
+              ].map((eng) => {
+                const active = (voiceSettings.enginePreference || 'inbuilt') === eng.id;
+                return (
+                  <button
+                    key={eng.id}
+                    type="button"
+                    onClick={() => updateVoiceSettings({ enginePreference: eng.id as any })}
+                    className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between cursor-pointer ${
+                      active
+                        ? 'border-teal-accent bg-teal-accent/10 text-teal-950 dark:text-teal-50 shadow-xs ring-1 ring-teal-accent'
+                        : 'border-card-border bg-card text-foreground hover:border-teal-accent/40'
+                    }`}
+                  >
+                    <span className="text-xs font-bold">{eng.label}</span>
+                    <span className="text-[10px] text-muted leading-tight mt-1">{eng.sub}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 9. Wispr Flow Official Promotion & Integration Card */}
+          <div className="my-4 p-4 rounded-2xl bg-gradient-to-r from-teal-950/20 via-emerald-950/15 to-slate-900 border border-teal-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-700 dark:text-teal-300 text-[11px] font-bold tracking-wide">
+                <Sparkles className="w-3 h-3 text-teal-700 dark:text-teal-400" />
+                <span>POWERED BY WISPR FLOW</span>
+              </div>
+              <p className="text-xs sm:text-sm font-semibold text-foreground">
+                Next-Gen AI Voice Dictation for Bharat
+              </p>
+              <p className="text-xs text-muted leading-relaxed">
+                For zero-lag dictation, natural Indian accent handling, whisper recognition, and noise filtering on Desktop & Mobile, use Wispr Flow.
+              </p>
+            </div>
+            <a
+              href="https://wisprflow.ai/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 rounded-xl bg-teal-accent hover:bg-teal-hover text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5 shrink-0 cursor-pointer"
+            >
+              <span>Get Wispr Flow</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
 
-        {/* 7. Privacy Note */}
+        {/* 10. Privacy Note */}
         <div className="p-4 rounded-xl bg-teal-light/40 border border-teal-accent/20 flex items-start gap-3 text-xs sm:text-sm text-muted leading-relaxed">
           <Info className="w-4 h-4 text-teal-accent shrink-0 mt-0.5" />
           <span>

@@ -82,6 +82,9 @@ export type FamilyView = 'whole_family' | 'child' | 'elderly' | 'pregnant' | 'ou
 
 export type AppTheme = 'light' | 'dark' | 'system';
 
+export type VoiceInputTriggerMode = 'tap' | 'kitchen_handsfree' | 'hotkey';
+export type VoiceEnginePreference = 'inbuilt' | 'wispr_flow';
+
 export interface VoiceSettings {
   enabled: boolean;          // Voice input on/off (default: true)
   autoSend: boolean;         // Auto-send on/off (default: true)
@@ -89,6 +92,9 @@ export interface VoiceSettings {
   speechRate: number;        // 0.8, 1.0, 1.2 (default: 1.0)
   readBothBilingual: boolean;// Read both native & English in bilingual replies (default: false)
   preferredVoiceURI?: string;// Selected voice URI
+  triggerMode?: VoiceInputTriggerMode; // 'tap' | 'kitchen_handsfree' | 'hotkey'
+  enginePreference?: VoiceEnginePreference; // 'inbuilt' | 'wispr_flow'
+  desktopHotkey?: string;    // 'Alt+V' (default)
 }
 
 export type AccentMode = 'teal' | 'mono';
