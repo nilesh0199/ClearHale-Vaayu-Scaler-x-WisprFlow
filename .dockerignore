@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.baseline
+.current-baseline
+scratch
+*.log
+.env.local
+.env
