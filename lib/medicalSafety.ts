@@ -19,6 +19,8 @@ export const EMERGENCY_RED_FLAG_PATTERNS = [
   /respiratory\s*distress/i,
   // Hindi transliterations & devanagari
   /सांस\s*लेने\s*में\s*(तकलीफ|दिक्कत|कठिनाई)/i,
+  /सांस\s*(नहीं\s*आ\s*रही|रुक\s*रही)/i,
+  /सीने\s*में\s*(दर्द|जकड़न|दबाव)/i,
   /छाती\s*में\s*दर्द/i,
   /नीले\s*होंठ/i,
   /बेहोश/i,

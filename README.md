@@ -71,6 +71,12 @@ Most existing weather apps offer only generic regional numbers and conflicting a
 * **Color-Matched QR Codes**: Each poster features a Duolingo-inspired rounded QR code whose foreground dots and viewfinder brackets synchronize to the exact band text color, linking friends and neighbors directly to the live app.
 * **100% Native Script**: Supports Hindi, Marathi, Bengali, Tamil, Telugu, and English without layout breakage.
 
+### 6. Multilingual & Voice-First Accessibility (Build for Bharat)
+* **6 Indian Languages Supported**: Native scripts for Hindi (`hi`), Marathi (`mr`), Bengali (`bn`), Tamil (`ta`), Telugu (`te`), and English (`en`) across every screen, dialog, and action card.
+* **Dual-Language `<Bi />` Typography**: Synchronized bilingual layout paired with English terms, eliminating confusing transliteration and boosting accessibility for multi-generational Indian families.
+* **Hands-Free Web Speech STT & TTS**: Bidirectional speech interface with continuous interim feedback, auto-send confirmation timers, and Indian danda (`।`) punctuation sentence chunking.
+* **Voice-Activated Clinical Triage**: Live spoken symptom interception detecting acute breathing distress (asthma exacerbation, chest tightness, cyanosis) with direct hands-free `112` emergency referral.
+
 ---
 
 ## Scientific & Mathematical Foundations

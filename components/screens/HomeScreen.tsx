@@ -13,6 +13,7 @@ import { SpotlightCard } from '../ui/rb/SpotlightCard';
 import { CountUp } from '../ui/rb/CountUp';
 import { SpeakerButton } from '../voice/SpeakerButton';
 import { AskByVoiceFab } from '../voice/AskByVoiceFab';
+import { BharatVoiceOrb } from '../voice/BharatVoiceOrb';
 import { ShareModal } from '../share/ShareModal';
 import { ShareAudience } from '../share/AirQualityCard';
 import { ActionDetailModal } from '../actions/ActionDetailModal';
@@ -1729,6 +1730,9 @@ export function HomeScreen() {
               onWheel={handleLeftCardWheel}
               className={`lg:col-span-5 ${isFullScreenLayout ? 'self-stretch flex flex-col' : 'h-full min-h-0 lg:overflow-y-auto lg:overscroll-contain flex flex-col'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
             >
+              {/* Bharat Voice-First Orb: Prominent Voice Consultation Center */}
+              <BharatVoiceOrb className="mb-4 shrink-0" onNavigateTab={setActiveTab} />
+
               <section className={`relative overflow-hidden bg-card rounded-card border border-card-border shadow-soft flex flex-col items-center text-center transition-all ${isFullScreenLayout ? 'flex-1 w-full justify-between p-5' : isCompact ? 'p-4 sm:p-5' : 'p-6 sm:p-7'}`}>
             {/* Flat subtle band tint behind the ring card (no gradient, no glow) */}
             <div
