@@ -1,14 +1,14 @@
 {
-  "name": "clearhale",
+  "name": "clearhale-vayu",
   "version": "1.0.0",
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3001",
+    "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "test": "node --import ./test/register-ts.mjs test/content-consistency.test.mjs && node --import ./test/register-ts.mjs --test test/contrast.test.mjs test/token-enforcement.test.mjs test/cities-coverage.test.mjs test/action-catalog.test.mjs test/input-validation.test.mjs test/intake-and-auth.test.mjs test/language-capabilities.test.mjs test/openaq-integration.test.mjs test/provider-routing.test.mjs test/security-and-voice.test.mjs test/myths-regional.test.mjs test/home-sticky-layout.test.mjs"
+    "test": "node --import ./test/register-ts.mjs test/content-consistency.test.mjs && node --import ./test/register-ts.mjs --test test/contrast.test.mjs test/token-enforcement.test.mjs test/cities-coverage.test.mjs test/action-catalog.test.mjs test/input-validation.test.mjs test/intake-and-auth.test.mjs test/language-capabilities.test.mjs test/openaq-integration.test.mjs test/provider-routing.test.mjs test/security-and-voice.test.mjs test/myths-regional.test.mjs test/voice-intent-router.test.mjs test/home-sticky-layout.test.mjs"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

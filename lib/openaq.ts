@@ -552,7 +552,11 @@ export async function getNearestOpenAQStation(
   userLon: number,
   options?: OpenAQFetchOptions
 ): Promise<OpenAQStationResult | null> {
-  const apiKey = options?.apiKey || process.env.OPENAQ_API_KEY || DEFAULT_OPENAQ_API_KEY;
+  const rawKey = options?.apiKey || process.env.OPENAQ_API_KEY;
+  const apiKey =
+    rawKey && rawKey !== 'your_openaq_api_key_here' && !rawKey.startsWith('your_')
+      ? rawKey
+      : DEFAULT_OPENAQ_API_KEY;
   if (!apiKey) {
     // No key configured: gracefully fall back to model
     return null;
@@ -605,9 +609,45 @@ export async function getNearestOpenAQStation(
     }
 
     const locData = await locRes.json();
-    const locations = locData?.results;
+    let locations = locData?.results;
+
+    // Bounding Box Expansion for Regional/Industrial Belts:
+    // If no stations exist within the strict 25km radius cap and maxRadiusKm > 25,
+    // query /locations with bbox to capture nearby district CPCB/MPCB stations (e.g. Chandrapur for Gadchandur)
+    if ((!Array.isArray(locations) || locations.length === 0) && maxRadiusKm > 25) {
+      const deltaLat = maxRadiusKm / 111.0;
+      const cosLat = Math.cos((userLat * Math.PI) / 180);
+      const deltaLon = maxRadiusKm / (111.0 * (Math.abs(cosLat) > 0.01 ? Math.abs(cosLat) : 1));
+      const minLon = (userLon - deltaLon).toFixed(4);
+      const minLat = (userLat - deltaLat).toFixed(4);
+      const maxLon = (userLon + deltaLon).toFixed(4);
+      const maxLat = (userLat + deltaLat).toFixed(4);
+
+      const bboxUrl = `${OPENAQ_BASE_URL}/locations?bbox=${minLon},${minLat},${maxLon},${maxLat}&parameters_id=2&limit=25`;
+      const bboxCtrl = new AbortController();
+      const bboxTimer = setTimeout(() => bboxCtrl.abort(), timeoutMs);
+
+      try {
+        const bboxRes = await customFetch(bboxUrl, {
+          headers: {
+            'X-API-Key': apiKey,
+            Accept: 'application/json',
+          },
+          signal: bboxCtrl.signal,
+        });
+        clearTimeout(bboxTimer);
+        if (bboxRes.ok) {
+          const bboxData = await bboxRes.json();
+          if (Array.isArray(bboxData?.results)) {
+            locations = bboxData.results;
+          }
+        }
+      } catch {
+        // Fallback to empty locations
+      }
+    }
+
     if (!Array.isArray(locations) || locations.length === 0) {
-      serverCache.set(cacheKey, { result: null, timestamp: Date.now() });
       return null;
     }
 
@@ -642,7 +682,6 @@ export async function getNearestOpenAQStation(
       .slice(0, 5); // Take up to top 5 nearest active stations
 
     if (sortedLocs.length === 0) {
-      serverCache.set(cacheKey, { result: null, timestamp: Date.now() });
       return null;
     }
 
@@ -692,8 +731,10 @@ export async function getNearestOpenAQStation(
           { maxRadiusKm, maxAgeHours, nowMs: Date.now() }
         );
 
-    // Cache the result (or null if none found) for 10 minutes
-    serverCache.set(cacheKey, { result: stationResult, timestamp: Date.now() });
+    // Cache valid ground station result for 10 minutes
+    if (stationResult) {
+      serverCache.set(cacheKey, { result: stationResult, timestamp: Date.now() });
+    }
     return stationResult;
   } catch (err: unknown) {
     const isAbort = err instanceof Error && err.name === 'AbortError';

@@ -8,6 +8,7 @@ import { searchCities } from '@/lib/openMeteo';
 import { POPULAR_INDIAN_CITIES, reverseGeocodeLocation, findNearestCatalogCity } from '@/lib/citiesData';
 import { CityLocation } from '@/types';
 import { MapPin, Navigation, Search, Check, ArrowRight, ArrowLeft, Loader2, MousePointerClick } from 'lucide-react';
+import { VoiceSetupOrb } from '../voice/VoiceSetupOrb';
 
 export function LocationStep() {
   const { profile, updateProfile, setOnboardingStep, refreshAirData, t } = useApp();
@@ -148,14 +149,15 @@ export function LocationStep() {
           <p className="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
             Smog levels and cold air smoke traps depend heavily on your local district.
           </p>
-          <p className="text-xs text-teal-accent font-medium mt-2 flex items-center gap-1.5">
-            <MousePointerClick className="w-3.5 h-3.5 shrink-0" />
-            <span>Search or double-tap any city to select & continue</span>
-          </p>
         </motion.div>
 
+        {/* Voice-First Setup Orb */}
+        <div className="mt-4">
+          <VoiceSetupOrb step="location" onAdvance={() => setOnboardingStep('household')} />
+        </div>
+
         {/* GPS Button */}
-        <div className="mt-6">
+        <div className="mt-5">
           <button
             onClick={handleUseLocation}
             disabled={isLocating || !!detectedStatus}

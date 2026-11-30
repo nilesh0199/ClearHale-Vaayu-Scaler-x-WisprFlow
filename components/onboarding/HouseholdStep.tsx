@@ -27,8 +27,8 @@ import {
   Mic,
   Utensils,
   Keyboard,
-  Sparkles,
 } from 'lucide-react';
+import { VoiceSetupOrb } from '../voice/VoiceSetupOrb';
 
 export function HouseholdStep() {
   const { profile, updateProfile, setOnboardingStep, t } = useApp();
@@ -86,6 +86,9 @@ export function HouseholdStep() {
             <Bi k="onboarding.householdSub" layout="plain" />
           </p>
         </div>
+
+        {/* Voice-First Setup Orb */}
+        <VoiceSetupOrb step="household" onAdvance={() => setOnboardingStep('building')} />
 
         {/* 1. Who is at home? */}
         <div>
@@ -246,8 +249,8 @@ export function HouseholdStep() {
             <label className="text-xs font-semibold text-muted uppercase tracking-wider block">
               Voice Mode (बोलने का तरीका)
             </label>
-            <span className="text-[10px] font-bold text-teal-accent flex items-center gap-1">
-              <Sparkles className="w-3 h-3" /> Voice-First Bharat
+            <span className="text-[11px] font-medium text-muted">
+              Zero typing
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">

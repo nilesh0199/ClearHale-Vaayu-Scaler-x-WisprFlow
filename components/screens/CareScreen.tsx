@@ -46,7 +46,7 @@ export function CareScreen() {
     } catch (e) {}
   }, []);
 
-  // Listen for hashchange events
+  // Listen for hashchange events and clearhale:switch_care_subtab custom event
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -57,8 +57,19 @@ export function CareScreen() {
       else if (hash === '#breathe') setCurrentTab('breathe');
     };
 
+    const handleCustomSubtabSwitch = (e: Event) => {
+      const customEvent = e as CustomEvent<{ tab: CareSubTabId }>;
+      if (customEvent.detail?.tab) {
+        switchTab(customEvent.detail.tab);
+      }
+    };
+
     window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('clearhale:switch_care_subtab', handleCustomSubtabSwitch);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('clearhale:switch_care_subtab', handleCustomSubtabSwitch);
+    };
   }, []);
 
   const switchTab = (tab: CareSubTabId) => {

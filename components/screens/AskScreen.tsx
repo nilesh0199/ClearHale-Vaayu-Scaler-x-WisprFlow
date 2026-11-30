@@ -292,6 +292,21 @@ export function AskScreen() {
     return () => window.removeEventListener('clearhale:clear_chat', handleClearChat);
   }, [profile.language, profile.city.name, airData.current.pm2_5]);
 
+  // Synchronize voice inquiries saved in background from Home Screen
+  useEffect(() => {
+    const handleNewChatMessage = (e: Event) => {
+      const customEvent = e as CustomEvent<{ userMsg: ChatMessage; assistantMsg: ChatMessage }>;
+      if (customEvent.detail?.userMsg && customEvent.detail?.assistantMsg) {
+        setMessages((prev) => {
+          if (prev.some((m) => m.id === customEvent.detail.userMsg.id)) return prev;
+          return [...prev, customEvent.detail.userMsg, customEvent.detail.assistantMsg];
+        });
+      }
+    };
+    window.addEventListener('clearhale:new_chat_message', handleNewChatMessage);
+    return () => window.removeEventListener('clearhale:new_chat_message', handleNewChatMessage);
+  }, []);
+
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [pendingProposal, setPendingProposal] = useState<ProfileUpdateProposal | null>(null);

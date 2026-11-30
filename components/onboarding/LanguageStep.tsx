@@ -8,6 +8,7 @@ import { SUPPORTED_LANGUAGES } from '@/lib/languages';
 import { SupportedLanguage } from '@/types';
 import { SpotlightCard } from '../ui/rb/SpotlightCard';
 import { Check, ArrowRight, ArrowLeft, MousePointerClick } from 'lucide-react';
+import { VoiceSetupOrb } from '../voice/VoiceSetupOrb';
 
 export function LanguageStep() {
   const { profile, updateProfile, setOnboardingStep, theme } = useApp();
@@ -37,8 +38,8 @@ export function LanguageStep() {
       <div>
         {/* Back navigation */}
         <button
-          onClick={() => setOnboardingStep('theme')}
-          className="mb-4 sm:mb-6 min-h-[44px] px-2 -ml-2 rounded-lg text-muted hover:text-foreground transition-colors flex items-center gap-1.5 text-sm cursor-pointer"
+          onClick={() => setOnboardingStep('welcome')}
+          className="mb-3 sm:mb-4 min-h-[44px] px-2 -ml-2 rounded-lg text-muted hover:text-foreground transition-colors flex items-center gap-1.5 text-sm cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
           <span>Back</span>
@@ -55,11 +56,17 @@ export function LanguageStep() {
           <p className="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
             <Bi k="onboarding.languageSub" layout="plain" />
           </p>
-          <p className="text-xs text-teal-accent font-medium mt-2 flex items-center gap-1.5">
-            <MousePointerClick className="w-3.5 h-3.5 shrink-0" />
-            <span>Double-click or tap twice to select & continue</span>
-          </p>
         </motion.div>
+
+        {/* Voice-First Setup Orb */}
+        <div className="mt-4">
+          <VoiceSetupOrb step="language" onAdvance={() => setOnboardingStep('location')} />
+        </div>
+
+        <p className="text-xs text-muted font-medium mt-4 flex items-center gap-1.5">
+          <MousePointerClick className="w-3.5 h-3.5 shrink-0 text-teal-accent" />
+          <span>Or choose your language from the list below:</span>
+        </p>
 
         {/* 11 Language Cards with React Bits SpotlightCard */}
         <div className="mt-5 sm:mt-8 grid grid-cols-2 gap-2.5 sm:gap-3.5 pb-6 sm:pb-0">

@@ -59,10 +59,10 @@ import {
   Lock,
   ExternalLink,
   X,
-  Sparkles,
   ArrowRight,
   Utensils,
   Keyboard,
+  Sparkles,
 } from 'lucide-react';
 import {
   isNotificationSupported,
@@ -93,6 +93,7 @@ export function ProfileScreen() {
     isInstallable,
     triggerInstall,
     openChatIntake,
+    setOnboardingStep,
     t,
   } = useApp();
 
@@ -1116,26 +1117,25 @@ export function ProfileScreen() {
           </div>
 
           {/* 9. Wispr Flow Official Promotion & Integration Card */}
-          <div className="my-4 p-4 rounded-2xl bg-gradient-to-r from-teal-950/20 via-emerald-950/15 to-slate-900 border border-teal-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md">
+          <div className="my-4 p-4 rounded-2xl bg-card border border-card-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-700 dark:text-teal-300 text-[11px] font-bold tracking-wide">
-                <Sparkles className="w-3 h-3 text-teal-700 dark:text-teal-400" />
-                <span>POWERED BY WISPR FLOW</span>
-              </div>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-accent">
+                Wispr Flow Integration
+              </span>
               <p className="text-xs sm:text-sm font-semibold text-foreground">
-                Next-Gen AI Voice Dictation for Bharat
+                High-speed voice dictation for desktop and mobile
               </p>
               <p className="text-xs text-muted leading-relaxed">
-                For zero-lag dictation, natural Indian accent handling, whisper recognition, and noise filtering on Desktop & Mobile, use Wispr Flow.
+                Supports natural Indian accents, multilingual speech, and low-latency dictation.
               </p>
             </div>
             <a
               href="https://wisprflow.ai/"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 rounded-xl bg-teal-accent hover:bg-teal-hover text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-teal-accent hover:bg-teal-hover text-white text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
-              <span>Get Wispr Flow</span>
+              <span>Explore Wispr Flow</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </a>
           </div>
@@ -1659,10 +1659,34 @@ export function ProfileScreen() {
           </div>
           <button
             onClick={() => setShowResetConfirm(true)}
-            className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-rose-300 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors text-xs sm:text-sm font-medium flex items-center gap-2"
+            className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-rose-300 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors text-xs sm:text-sm font-medium flex items-center gap-2 cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <Bi k="profile.resetData" layout="plain" />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between pt-3 border-t border-card-border/60">
+          <div>
+            <h3 className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-teal-accent" />
+              <span>Voice-First Setup Wizard</span>
+            </h3>
+            <p className="text-[11px] sm:text-xs text-muted">
+              Re-run spoken language, city, and family profile configuration.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof window !== 'undefined') {
+                localStorage.removeItem('clearhale_onboarding_completed');
+              }
+              setOnboardingStep('language');
+            }}
+            className="min-h-[36px] px-3.5 py-1.5 rounded-xl border border-teal-accent/40 bg-teal-light text-teal-accent hover:bg-teal-hover hover:text-white transition-colors text-xs font-semibold cursor-pointer"
+          >
+            Start Setup
           </button>
         </div>
       </SpotlightCard>

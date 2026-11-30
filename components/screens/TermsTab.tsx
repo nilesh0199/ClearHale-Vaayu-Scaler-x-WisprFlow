@@ -34,19 +34,39 @@ export function TermsTab() {
   const lang = profile.language;
   const isEn = lang === 'en';
 
-  // Highlight or auto-open term passed from <Term> popovers
+  // Highlight or auto-open term passed from <Term> popovers or voice intent
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    try {
-      const termToHighlight = localStorage.getItem('clearhale_highlight_term');
-      if (termToHighlight) {
-        const found = GLOSSARY_TERMS.find((t) => t.id === termToHighlight);
+
+    const checkHighlight = () => {
+      try {
+        const termToHighlight = localStorage.getItem('clearhale_highlight_term');
+        if (termToHighlight) {
+          const found = GLOSSARY_TERMS.find((t) => t.id === termToHighlight);
+          if (found) {
+            setSelectedModalTerm(found);
+          }
+          localStorage.removeItem('clearhale_highlight_term');
+        }
+      } catch (e) {}
+    };
+
+    checkHighlight();
+
+    const handleHighlightEvent = (e: Event) => {
+      const customEvent = e as CustomEvent<{ termId: string }>;
+      if (customEvent.detail?.termId) {
+        const found = GLOSSARY_TERMS.find((t) => t.id === customEvent.detail.termId);
         if (found) {
           setSelectedModalTerm(found);
         }
-        localStorage.removeItem('clearhale_highlight_term');
       }
-    } catch (e) {}
+    };
+
+    window.addEventListener('clearhale:highlight_term', handleHighlightEvent);
+    return () => {
+      window.removeEventListener('clearhale:highlight_term', handleHighlightEvent);
+    };
   }, []);
 
   const filterChips: { id: TermCategory; labelEn: string; labelHi: string; labelMr: string }[] = [

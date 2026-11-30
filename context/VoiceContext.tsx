@@ -239,6 +239,9 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       } else if (onFinalCallbackRef.current) {
         onFinalCallbackRef.current(textToSend);
       }
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('clearhale-vayu-query', { detail: { text: textToSend } }));
+      }
     }
   }, [pendingAutoSend, cancelAutoSend]);
 
@@ -347,6 +350,9 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
             if (onFinalCallbackRef.current) {
               onFinalCallbackRef.current(cleanText);
             }
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('clearhale-vayu-query', { detail: { text: cleanText } }));
+            }
             return;
           }
 
@@ -363,6 +369,9 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
                 onAutoSendCallbackRef.current(cleanText);
               } else if (onFinalCallbackRef.current) {
                 onFinalCallbackRef.current(cleanText);
+              }
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('clearhale-vayu-query', { detail: { text: cleanText } }));
               }
             } else {
               setPendingAutoSend({
@@ -681,6 +690,9 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
                   onAutoSendCallbackRef.current(cleanText);
                 } else if (onFinalCallbackRef.current) {
                   onFinalCallbackRef.current(cleanText);
+                }
+                if (typeof window !== 'undefined') {
+                  window.dispatchEvent(new CustomEvent('clearhale-vayu-query', { detail: { text: cleanText } }));
                 }
               } else {
                 setPendingAutoSend({

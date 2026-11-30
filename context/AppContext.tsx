@@ -92,7 +92,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [loadingAir, setLoadingAir] = useState(false);
   const [airError, setAirError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<AppTab>('home');
-  const [onboardingStep, setOnboardingStep] = useState<OnboardingStep>('welcome');
+  const [onboardingStep, setOnboardingStep] = useState<OnboardingStep>('language');
   const [isIntakeChatOpen, setIsIntakeChatOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstallable, setIsInstallable] = useState(false);
@@ -229,9 +229,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
     mediaQuery.addEventListener('change', handleSystemChange);
 
-    if (stored.onboardingCompleted || (typeof window !== 'undefined' && localStorage.getItem('clearhale_onboarding_completed') === 'true')) {
+    // Check if onboarding or setup is explicitly requested via URL or hash
+    const isSetupRequested =
+      typeof window !== 'undefined' &&
+      (window.location.hash === '#setup' ||
+        window.location.hash === '#onboarding' ||
+        window.location.search.includes('setup=true') ||
+        window.location.search.includes('onboarding=true'));
+
+    if (isSetupRequested) {
+      setOnboardingStep('language');
+    } else if (stored.onboardingCompleted || (typeof window !== 'undefined' && localStorage.getItem('clearhale_onboarding_completed') === 'true')) {
       setOnboardingStep('complete');
     }
+
+    const handleHashChange = () => {
+      if (window.location.hash === '#setup' || window.location.hash === '#onboarding') {
+        setOnboardingStep('language');
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
     setIsClientLoaded(true);
 
     // Hydrate immediately from cache if available so UI doesn't flash placeholder data
@@ -403,6 +420,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const resetAllData = () => {
     resetAllStoredData();
     if (typeof window !== 'undefined') {
+      localStorage.removeItem('clearhale_onboarding_completed');
       window.dispatchEvent(new CustomEvent('clearhale:clear_chat'));
     }
     localStorage.removeItem('clearhale_theme');
@@ -410,7 +428,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     applyThemeToDOM('system');
     setProfile(DEFAULT_INITIAL_PROFILE);
     setAirData(generateDemoAirData());
-    setOnboardingStep('welcome');
+    setOnboardingStep('language');
     setActiveTab('home');
   };
 

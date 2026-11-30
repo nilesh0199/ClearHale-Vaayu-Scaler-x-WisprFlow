@@ -15,7 +15,6 @@ import {
   Info,
   ExternalLink,
   AlertTriangle,
-  Sparkles,
 } from 'lucide-react';
 
 export interface ActionDetailModalProps {
@@ -146,7 +145,7 @@ export function ActionDetailModal({
             {personalizedWhy && (
               <div className="p-3.5 rounded-xl bg-card-subtle/80 border border-card-border/60 text-muted leading-relaxed">
                 <div className="text-[11px] uppercase tracking-wider font-semibold text-muted mb-1 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-teal-accent" />
+                  <Info className="w-3.5 h-3.5 text-teal-accent" />
                   <span>Why for you</span>
                 </div>
                 <p className="text-foreground/90 font-medium text-xs sm:text-sm leading-relaxed">

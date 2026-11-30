@@ -12,11 +12,12 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Clearhale • Breathe clearer, one smart choice at a time',
-  description: 'Breathe clearer, one smart choice at a time.',
+  title: 'ClearHale Vayu (वायु) • Voice-First Clean Air for Bharat',
+  description: 'Zero-typing voice consultation for clean air, child asthma & everyday health across India. Powered by Wispr Flow.',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [
+      { url: '/brand/logo-circle-white.png', type: 'image/png' },
       { url: '/favicon.svg', type: 'image/svg+xml' },
       { url: '/favicon.ico', sizes: 'any' },
       { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Clearhale',
+    title: 'ClearHale Vayu',
   },
 };
 

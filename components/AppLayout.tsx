@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useApp, AppTab } from '@/context/AppContext';
 import { Bi } from './Bi';
 import { ClearhaleLockup } from './brand/ClearhaleLockup';
+import { WisprFlowBadge } from './brand/WisprFlowBadge';
 import { HomeScreen } from './screens/HomeScreen';
 import { PlanScreen } from './screens/PlanScreen';
 import { AskScreen } from './screens/AskScreen';
@@ -45,6 +46,8 @@ export function AppLayout() {
     t,
   } = useApp();
 
+  const shouldReduceMotion = useReducedMotion();
+
   const navigationItems: { id: AppTab; key: string; enShort: string; icon: LucideIcon }[] = [
     { id: 'home', key: 'tabs.home', enShort: 'Home', icon: Home },
     { id: 'plan', key: 'tabs.plan', enShort: 'Plan', icon: ClipboardList },
@@ -62,6 +65,24 @@ export function AppLayout() {
   const [mobilePill, setMobilePill] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const [showDesktopSiteTip, setShowDesktopSiteTip] = useState(false);
+  const [hasUnreadAskMessage, setHasUnreadAskMessage] = useState(false);
+
+  // Synchronize unread badge for Ask Clearhale tab when background voice queries are logged
+  useEffect(() => {
+    const handleNewChatMessage = () => {
+      if (activeTab !== 'ask') {
+        setHasUnreadAskMessage(true);
+      }
+    };
+    window.addEventListener('clearhale:new_chat_message', handleNewChatMessage);
+    return () => window.removeEventListener('clearhale:new_chat_message', handleNewChatMessage);
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab === 'ask') {
+      setHasUnreadAskMessage(false);
+    }
+  }, [activeTab]);
 
   const displayCityName = React.useMemo(() => {
     const raw = profile.city?.name || '';
@@ -207,23 +228,9 @@ export function AppLayout() {
     }
 
     if (activeTab === 'home' && typeof window !== 'undefined') {
-      const handleResize = () => {
-        if (window.innerWidth >= 1024) {
-          window.scrollTo(0, 0);
-          document.body.style.overflow = 'hidden';
-          document.documentElement.style.overflow = 'hidden';
-        } else {
-          document.body.style.overflow = '';
-          document.documentElement.style.overflow = '';
-        }
-      };
-      handleResize();
-      window.addEventListener('resize', handleResize);
-      return () => {
-        window.removeEventListener('resize', handleResize);
-        document.body.style.overflow = '';
-        document.documentElement.style.overflow = '';
-      };
+      window.scrollTo(0, 0);
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
     }
   }, [activeTab, onboardingStep, isIntakeChatOpen]);
 
@@ -299,8 +306,8 @@ export function AppLayout() {
       >
         <div>
           {/* Logo & Brand */}
-          <div className="flex items-center">
-            <ClearhaleLockup size={38} subtitle="Breathe clearer" />
+          <div className="flex flex-col">
+            <ClearhaleLockup size={38} subtitle="Voice-First Clean Air • Bharat" />
           </div>
 
           {/* Quick City Status Badge in Sidebar */}
@@ -378,6 +385,12 @@ export function AppLayout() {
                   <div className="relative z-10">
                     <Bi k={item.key} layout="desktop-nav" />
                   </div>
+                  {item.id === 'ask' && hasUnreadAskMessage && (
+                    <span
+                      className="ml-auto w-2 h-2 rounded-full bg-teal-accent animate-ping relative z-10"
+                      title="New voice consultation recorded in background"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -392,7 +405,7 @@ export function AppLayout() {
               className="w-full min-h-[44px] px-3 py-2 rounded-card bg-teal-light border border-teal-accent/20 text-teal-accent text-xs font-semibold hover:bg-teal-light/80 transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" strokeWidth={1.75} />
-              <span>Install Clearhale App</span>
+              <span>Install ClearHale Vayu App</span>
             </button>
           )}
         </div>
@@ -401,23 +414,34 @@ export function AppLayout() {
       {/* ================= MAIN CONTENT AREA ================= */}
       <main
         ref={mainRef}
-        className={`flex-1 min-w-0 ${
+        className={`flex-1 min-w-0 max-w-full overflow-x-hidden ${
           activeTab === 'ask'
             ? 'h-[100dvh] max-h-[100dvh] flex flex-col p-3 sm:p-4 pb-[76px] sm:pb-[80px] lg:p-6 lg:pb-6 overflow-hidden'
             : activeTab === 'home'
-            ? 'p-4 sm:p-6 lg:p-0 lg:h-full lg:overflow-hidden'
+            ? 'p-4 sm:p-6 lg:p-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain desktop-scroll-slim'
             : 'p-4 sm:p-6 lg:p-8 lg:h-full lg:overflow-y-auto lg:overscroll-contain desktop-scroll-slim'
         }`}
       >
-        {activeTab === 'home' && <HomeScreen />}
-        {activeTab === 'plan' && <PlanScreen />}
-        {activeTab === 'ask' && (
-          <div className="w-full max-w-5xl lg:max-w-6xl mx-auto flex-1 flex flex-col min-h-0 h-full">
-            <AskScreen />
-          </div>
-        )}
-        {(activeTab === 'care' || activeTab === 'learn') && <CareScreen />}
-        {activeTab === 'profile' && <ProfileScreen />}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeTab}
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className={`w-full min-w-0 ${activeTab === 'ask' ? 'h-full flex flex-col flex-1' : ''}`}
+          >
+            {activeTab === 'home' && <HomeScreen />}
+            {activeTab === 'plan' && <PlanScreen />}
+            {activeTab === 'ask' && (
+              <div className="w-full max-w-5xl lg:max-w-6xl mx-auto flex-1 flex flex-col min-h-0 h-full">
+                <AskScreen />
+              </div>
+            )}
+            {(activeTab === 'care' || activeTab === 'learn') && <CareScreen />}
+            {activeTab === 'profile' && <ProfileScreen />}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       {/* ================= MOBILE BOTTOM TAB BAR (<1024px) ================= */}
@@ -471,7 +495,12 @@ export function AppLayout() {
                     : 'text-muted hover:text-foreground'
                 }`}
               >
-                <item.icon className="w-4 h-4 relative z-10" strokeWidth={1.75} />
+                <div className="relative">
+                  <item.icon className="w-4 h-4 relative z-10" strokeWidth={1.75} />
+                  {item.id === 'ask' && hasUnreadAskMessage && (
+                    <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-teal-accent animate-ping z-20" />
+                  )}
+                </div>
                 <span className="text-[10px] font-medium leading-none mt-1 relative z-10">
                   {item.enShort}
                 </span>

@@ -10,6 +10,8 @@ import { Term } from '../Term';
 import { BreathingRing } from '../BreathingRing';
 import { Particles } from '../ui/rb/Particles';
 import { SpotlightCard } from '../ui/rb/SpotlightCard';
+import { CutoutCard } from '../ui/CutoutCard';
+import { WisprFlowBadge } from '../brand/WisprFlowBadge';
 import { CountUp } from '../ui/rb/CountUp';
 import { SpeakerButton } from '../voice/SpeakerButton';
 import { AskByVoiceFab } from '../voice/AskByVoiceFab';
@@ -278,16 +280,6 @@ export function HomeScreen() {
     const rightCol = rightColRef.current;
     if (!rightCol) return;
 
-    const leftCol = leftColRef.current;
-    if (leftCol && leftCol.scrollHeight > leftCol.clientHeight) {
-      const atTop = leftCol.scrollTop <= 0 && e.deltaY < 0;
-      const atBottom =
-        leftCol.scrollTop + leftCol.clientHeight >= leftCol.scrollHeight - 1 && e.deltaY > 0;
-      if (!atTop && !atBottom) {
-        return; // Left column has internal overflow; let it scroll itself
-      }
-    }
-
     rightCol.scrollBy({
       top: e.deltaY,
       behavior: 'auto',
@@ -296,12 +288,12 @@ export function HomeScreen() {
 
   // Keyboard navigation for the right scroll container (Page Up, Page Down, Home, End, Space, Arrow keys)
   const handleRightColKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget) return;
+    const container = rightColRef.current;
+    if (!container) return;
 
-    const container = e.currentTarget;
     const pageAmount = Math.max(100, container.clientHeight * 0.8);
     const lineAmount = 48;
-    const behavior = shouldReduceMotion ? 'auto' : 'smooth';
+    const behavior = 'auto';
 
     switch (e.key) {
       case 'ArrowDown':
@@ -1350,25 +1342,31 @@ export function HomeScreen() {
   );
 
   return (
-    <div className="w-full space-y-6 pb-24 md:pb-12 max-w-5xl mx-auto lg:space-y-0 lg:pb-0 lg:max-w-none lg:h-screen lg:h-[100dvh] lg:max-h-[100dvh] lg:grid lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:overflow-hidden">
+    <div
+      className={`w-full min-w-0 max-w-full overflow-x-hidden ${
+        isFullScreenLayout
+          ? 'max-w-5xl lg:max-w-none mx-auto lg:h-screen lg:h-[100dvh] lg:max-h-[100dvh] lg:grid lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:overflow-hidden'
+          : 'min-h-0 flex flex-col space-y-4 lg:space-y-4 pb-24 lg:pb-12'
+      }`}
+    >
       {/* Row 1: Top Bar (fixed on desktop, never scrolls, with page background) */}
-      <header className="w-full bg-background relative z-30 pt-2 lg:pt-6 lg:pb-3.5 px-0 lg:px-8 shrink-0">
-        <div className="w-full max-w-5xl lg:max-w-6xl mx-auto flex items-center justify-between">
+      <header className="w-full min-w-0 max-w-full bg-background relative z-30 pt-2 lg:pt-6 lg:pb-3.5 px-4 sm:px-6 lg:px-8 shrink-0">
+        <div className="w-full min-w-0 max-w-5xl lg:max-w-6xl mx-auto flex items-center justify-between">
         <div className="flex items-center gap-3 min-w-0">
           {/* Mobile Screen Logo (at left top corner, location to right) */}
           <div className="lg:hidden shrink-0">
-            <div className="relative w-11 h-11 rounded-xl bg-card border border-card-border p-1.5 shadow-soft flex items-center justify-center">
+            <div className="relative w-11 h-11 rounded-full bg-white dark:bg-stone-900 border border-teal-600/30 p-1 shadow-soft flex items-center justify-center overflow-hidden">
               <img
-                src="/brand/logo.png"
-                alt="Clearhale"
-                className="w-full h-full object-contain drop-shadow-xs"
+                src="/brand/logo-circle-white.png"
+                alt="ClearHale Vayu"
+                className="w-full h-full object-contain"
               />
             </div>
           </div>
 
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground truncate">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <h1 className="text-sm sm:text-xl lg:text-2xl font-bold sm:font-semibold tracking-tight text-foreground truncate">
                 {displayCityName}
               </h1>
               <button
@@ -1382,7 +1380,7 @@ export function HomeScreen() {
                 />
               </button>
             </div>
-            <p className="text-xs text-muted font-normal leading-tight mt-0.5 truncate">
+            <p className="text-[11px] sm:text-xs text-muted font-normal leading-tight mt-0.5 truncate">
               <Bi k="home.subtitle" en="Today's air for your family" />
             </p>
             <div className="flex items-center gap-1.5 mt-0.5 text-xs text-muted flex-wrap">
@@ -1436,15 +1434,15 @@ export function HomeScreen() {
             </button>
           )}
 
-          {/* Share Button (Icon + Label) */}
+          {/* Share Button (Icon + Label on tablet/desktop, compact icon on mobile) */}
           <button
             onClick={() => handleOpenShare('whole_family')}
-            className="min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-full border border-card-border bg-card text-xs font-semibold text-foreground hover:border-teal-accent/40 shadow-soft transition-colors flex items-center gap-1 sm:gap-1.5 cursor-pointer"
+            className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-full border border-card-border bg-card text-xs font-semibold text-foreground hover:border-teal-accent/40 shadow-soft transition-colors flex items-center gap-1 sm:gap-1.5 cursor-pointer"
             title="Share Air Quality Card"
             aria-label="Share Air Quality Card"
           >
             <Share2 className="w-3.5 h-3.5 text-teal-accent" strokeWidth={1.75} />
-            <span>
+            <span className="hidden sm:inline">
               <Bi k="share.button" en="Share" layout="inline" />
             </span>
           </button>
@@ -1559,8 +1557,8 @@ export function HomeScreen() {
       </header>
 
       {/* Row 2: Family Tabs (fixed on desktop, never scrolls, with page background) */}
-      <div className="w-full bg-background relative z-10 py-0 lg:py-2.5 px-0 lg:px-8 shrink-0">
-        <div className="w-full max-w-5xl lg:max-w-6xl mx-auto space-y-2">
+      <div className="w-full min-w-0 max-w-full bg-background relative z-10 py-0 lg:py-2.5 px-4 sm:px-6 lg:px-8 shrink-0">
+        <div className="w-full min-w-0 max-w-5xl lg:max-w-6xl mx-auto space-y-2">
           {/* Family View Segmented Switcher (Mobile: Dynamic pill switcher with smooth expansion & scrolling, Desktop: Full pills) */}
           <div
             ref={tabListRef}
@@ -1720,221 +1718,415 @@ export function HomeScreen() {
         </div>
       </div>
 
-      {/* Row 3: Two-Column Body (Left ring card fixed in view, Right column scrolls) */}
-      <div className={`w-full min-h-0 h-full ${isFullScreenLayout ? 'overflow-y-auto lg:overflow-visible' : 'overflow-hidden'} px-0 lg:px-8 pt-0 lg:pt-3 pb-0`}>
-        <div className="w-full max-w-5xl lg:max-w-6xl mx-auto h-full min-h-0 transition-all">
-          <div className={`grid grid-cols-1 lg:grid-cols-12 ${isFullScreenLayout ? 'gap-4 lg:items-stretch' : 'gap-6 items-start'} h-full min-h-0 min-w-0 max-w-full`}>
-            {/* Left Column: Center Breathing Ring & Air Severity Card */}
-            <div
-              ref={leftColRef}
-              onWheel={handleLeftCardWheel}
-              className={`lg:col-span-5 ${isFullScreenLayout ? 'self-stretch flex flex-col' : 'h-full min-h-0 lg:overflow-y-auto lg:overscroll-contain flex flex-col'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+      {/* Row 3: Two-Column Body with Interlocking Voice Bridge on Desktop */}
+      <div className="w-full min-w-0 max-w-full px-4 sm:px-6 lg:px-8 pt-0 lg:pt-3 pb-24 lg:pb-12">
+        <div className="w-full min-w-0 max-w-5xl lg:max-w-6xl mx-auto min-h-0 transition-all">
+          {/* Mobile Voice Consultation Center (Only visible on mobile screens) */}
+          <div className="lg:hidden mb-4 shrink-0">
+            <BharatVoiceOrb onNavigateTab={setActiveTab} />
+          </div>
+
+          {/* ================= ROW 1: INTERLOCKING DESKTOP MODULE ================= */}
+          {/* Breathing Ring Card (Left) + Center Voice Orb Bridge + Next 2 Hours Decision Card (Right) */}
+          <div className="relative w-full grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 lg:items-stretch mb-4 lg:mb-5">
+            {/* Left: Breathing Ring Card with Right Circular Cutout */}
+            <CutoutCard
+              cutoutSide="right"
+              cutoutRadius={68}
+              clipId="ring-card-clip"
+              tintColor={currentBand.ringHex}
+              tintOpacity={0.06}
+              className="lg:col-span-5 min-h-[250px] lg:min-h-[260px] transition-all"
+              contentClassName="flex flex-col items-center justify-center text-center p-5 sm:p-6 lg:pr-10"
             >
-              {/* Bharat Voice-First Orb: Prominent Voice Consultation Center */}
-              <BharatVoiceOrb className="mb-4 shrink-0" onNavigateTab={setActiveTab} />
-
-              <section className={`relative overflow-hidden bg-card rounded-card border border-card-border shadow-soft flex flex-col items-center text-center transition-all ${isFullScreenLayout ? 'flex-1 w-full justify-between p-5' : isCompact ? 'p-4 sm:p-5' : 'p-6 sm:p-7'}`}>
-            {/* Flat subtle band tint behind the ring card (no gradient, no glow) */}
-            <div
-              className="absolute inset-0 pointer-events-none opacity-[0.05]"
-              style={{ backgroundColor: currentBand.ringHex }}
-            />
-            {/* Live data-driven atmospheric haze particles */}
-            {!disableEffects && (
-              <Particles
-                density={particleDensity}
-                thinFactor={thinFactor}
-                color={
-                  currentBand.key === 'good'
-                    ? 'rgba(16, 185, 129, 0.20)'
-                    : currentBand.key === 'satisfactory'
-                    ? 'rgba(132, 204, 22, 0.20)'
-                    : currentBand.key === 'moderate'
-                    ? 'rgba(245, 158, 11, 0.20)'
-                    : currentBand.key === 'poor'
-                    ? 'rgba(249, 115, 22, 0.22)'
-                    : currentBand.key === 'very_poor'
-                    ? 'rgba(239, 68, 68, 0.24)'
-                    : 'rgba(220, 38, 38, 0.26)'
-                }
-                speed={0.25}
-                className="opacity-70"
+              {/* Flat subtle band tint behind the ring card on mobile (Desktop is handled via CutoutCard SVG path) */}
+              <div
+                className="lg:hidden absolute inset-0 pointer-events-none opacity-[0.05] rounded-2xl"
+                style={{ backgroundColor: currentBand.ringHex }}
               />
-            )}
-
-            <div className="flex flex-col items-center w-full">
-              <BreathingRing
-                colorHex={currentBand.ringHex}
-                size={isFullScreenLayout ? 215 : isCompact ? 190 : 240}
-                strokeWidth={isFullScreenLayout ? 4 : 3.5}
-                mode="ambient"
-              >
-                <div className="flex flex-col items-center relative z-10">
-                  <span className={`${!isFullScreenLayout && isCompact ? 'text-[11px]' : 'text-xs'} uppercase tracking-wider text-muted font-medium`}>
-                    <Term k="pm25">
-                      <Bi k="home.pm25Level" en="PM2.5 Level" />
-                    </Term>
-                  </span>
-                  <div className={`${!isFullScreenLayout && isCompact ? 'text-4xl my-0' : 'text-5xl my-0.5'} font-semibold tracking-tight text-foreground tabular-nums`}>
-                    <CountUp to={airData.current.pm2_5} duration={1.2} />
-                  </div>
-                  <span className={`${!isFullScreenLayout && isCompact ? 'text-[11px]' : 'text-xs'} text-muted`}>
-                    <Term k="ug_m3">µg/m³</Term>
-                  </span>
-
-                  {/* AQI Band Chip: strictly centered and enclosed inside the ring */}
-                  <Term k="bands" noUnderline className={`${!isFullScreenLayout && isCompact ? 'mt-1.5' : 'mt-2'} inline-block`}>
-                    <div
-                      className={`px-3.5 py-1 rounded-full ${!isFullScreenLayout && isCompact ? 'text-[11px]' : 'text-xs'} font-semibold border shadow-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${currentBand.bgColor}`}
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: currentBand.ringHex }} />
-                      <span className="whitespace-nowrap">{circleBandLabel}</span>
-                    </div>
-                  </Term>
-                </div>
-              </BreathingRing>
-
-              {/* Data Label under the ring: Always visible source and timestamp with info button */}
-              {loadingAir ? (
-                <div
-                  className={`${!isFullScreenLayout && isCompact ? 'mt-1.5' : 'mt-2.5'} flex items-center justify-center gap-1.5`}
-                  aria-busy="true"
-                  aria-label="Loading air quality source"
-                >
-                  <div className="h-3.5 w-48 sm:w-56 rounded-md bg-card-border/40 animate-pulse" />
-                  <div className="w-3.5 h-3.5 rounded-full bg-card-border/40 animate-pulse" />
-                </div>
-              ) : (
-                <div className={`${!isFullScreenLayout && isCompact ? 'mt-1.5 text-[11px]' : 'mt-2.5 text-xs'} flex items-center justify-center gap-1.5 text-muted max-w-sm sm:max-w-md mx-auto text-center px-2`}>
-                  <span className="line-clamp-2 leading-snug sm:leading-normal">
-                    {airData.dataType === 'measured' && airData.station
-                      ? airData.station.isAverage && (airData.station.stationCount ?? 1) > 1
-                        ? `City average of ${airData.station.stationCount} stations (${airData.station.name}), ${
-                            airData.station.minutesAgo ??
-                            Math.max(
-                              1,
-                              Math.round(
-                                (Date.now() -
-                                  new Date(airData.station.measuredAtUtc || airData.updatedAt).getTime()) /
-                                  60000
-                              )
-                            )
-                          } min ago`
-                        : `Measured at ${airData.station.name}, ${airData.station.distanceKm} km away, ${
-                            airData.station.minutesAgo ??
-                            Math.max(
-                              1,
-                              Math.round(
-                                (Date.now() -
-                                  new Date(airData.station.measuredAtUtc || airData.updatedAt).getTime()) /
-                                  60000
-                              )
-                            )
-                          } min ago`
-                      : `Forecast estimate, Open-Meteo, updated ${Math.max(
-                          1,
-                          Math.round((Date.now() - airData.updatedAt) / 60000)
-                        )} min ago`}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowDataCreditModal(true)}
-                    aria-label="View air quality measurement details and data source"
-                    className="inline-flex items-center justify-center p-0.5 rounded-full text-muted/80 hover:text-teal-accent hover:bg-card-subtle transition-colors cursor-pointer shrink-0"
-                    title="Air quality reading details"
-                  >
-                    <Info className="w-3.5 h-3.5" strokeWidth={1.75} />
-                  </button>
+              {/* Live data-driven atmospheric haze particles */}
+              {!disableEffects && (
+                <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl lg:[clip-path:url(#ring-card-clip)]">
+                  <Particles
+                    density={particleDensity}
+                    thinFactor={thinFactor}
+                    color={
+                      currentBand.key === 'good'
+                        ? 'rgba(16, 185, 129, 0.20)'
+                        : currentBand.key === 'satisfactory'
+                        ? 'rgba(132, 204, 22, 0.20)'
+                        : currentBand.key === 'moderate'
+                        ? 'rgba(245, 158, 11, 0.20)'
+                        : currentBand.key === 'poor'
+                        ? 'rgba(249, 115, 22, 0.22)'
+                        : currentBand.key === 'very_poor'
+                        ? 'rgba(239, 68, 68, 0.24)'
+                        : 'rgba(220, 38, 38, 0.26)'
+                    }
+                    speed={0.25}
+                    className="opacity-70"
+                  />
                 </div>
               )}
+
+              <div className="flex flex-col items-center w-full my-auto">
+                <BreathingRing
+                  colorHex={currentBand.ringHex}
+                  size={isCompact ? 185 : 210}
+                  strokeWidth={isCompact ? 3.5 : 4}
+                  mode="ambient"
+                >
+                  <div className="flex flex-col items-center relative z-10">
+                    <span className={`${!isFullScreenLayout && isCompact ? 'text-[11px]' : 'text-xs'} uppercase tracking-wider text-muted font-medium`}>
+                      <Term k="pm25">
+                        <Bi k="home.pm25Level" en="PM2.5 Level" />
+                      </Term>
+                    </span>
+                    <div className={`${!isFullScreenLayout && isCompact ? 'text-4xl my-0' : 'text-5xl my-0.5'} font-semibold tracking-tight text-foreground tabular-nums`}>
+                      <CountUp to={airData.current.pm2_5} duration={1.2} />
+                    </div>
+                    <span className={`${!isFullScreenLayout && isCompact ? 'text-[11px]' : 'text-xs'} text-muted`}>
+                      <Term k="ug_m3">µg/m³</Term>
+                    </span>
+
+                    {/* AQI Band Chip */}
+                    <Term k="bands" noUnderline className={`${!isFullScreenLayout && isCompact ? 'mt-1.5' : 'mt-2'} inline-block`}>
+                      <div
+                        className={`px-3.5 py-1 rounded-full ${!isFullScreenLayout && isCompact ? 'text-[11px]' : 'text-xs'} font-semibold border shadow-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${currentBand.bgColor}`}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: currentBand.ringHex }} />
+                        <span className="whitespace-nowrap">{circleBandLabel}</span>
+                      </div>
+                    </Term>
+                  </div>
+                </BreathingRing>
+              </div>
+            </CutoutCard>
+
+            {/* Center Speaking Orb Bridge (Fixed between the two cards on Desktop) */}
+            <div
+              style={{ left: 'calc((100% * 5 / 12) - 2px)' }}
+              className="hidden lg:flex absolute -translate-x-1/2 top-1/2 -translate-y-1/2 z-20 flex-col items-center justify-center pointer-events-auto"
+            >
+              <BharatVoiceOrb variant="bridge" onNavigateTab={setActiveTab} />
             </div>
 
-            {/* Plain Language Status Line & Animated Persona-Specific Risk Note */}
-            <div
-              className={`${
-                isFullScreenLayout
-                  ? 'mt-2 space-y-1.5'
-                  : isCompact
-                  ? 'mt-2 space-y-1.5'
-                  : 'mt-4 sm:mt-5 space-y-2'
-              } max-w-lg text-center w-full`}
+            {/* Right: Next 2 Hours Decision Card with Left Circular Cutout */}
+            <CutoutCard
+              cutoutSide="left"
+              cutoutRadius={68}
+              clipId="decision-card-clip"
+              spotlightColor="rgba(45, 212, 191, 0.14)"
+              id={`family-tabpanel-${activeFamilyView}`}
+              role="tabpanel"
+              aria-labelledby={`family-tab-${activeFamilyView}`}
+              className="lg:col-span-7 min-h-[250px] lg:min-h-[260px] transition-all"
+              contentClassName="p-5 sm:p-6 lg:pl-28 lg:pr-8 flex flex-col justify-center"
             >
-              <p className={`${!isFullScreenLayout && isCompact ? 'text-xs sm:text-sm leading-snug' : 'text-sm sm:text-base leading-relaxed'} font-medium text-foreground`}>
-                {currentBand.statusLine}
-              </p>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeFamilyView}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
-                  className="px-3.5 py-2 rounded-xl bg-card-subtle border border-card-border text-xs leading-relaxed text-muted text-center"
-                >
-                  <span className="font-semibold text-teal-accent mr-1 inline-block">
+              <div className="flex items-center justify-between mb-2 sm:mb-3">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-teal-accent" strokeWidth={1.75} />
+                  <h2 className="text-sm font-semibold uppercase tracking-wider text-teal-accent">
+                    <Bi k="home.nextTwoHours" layout="inline" />
+                  </h2>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-teal-accent/15 text-teal-accent font-semibold border border-teal-accent/30 capitalize whitespace-nowrap shrink-0">
                     <Bi
-                      k={
-                        activeFamilyView === 'child'
-                          ? 'home.childVuln'
-                          : activeFamilyView === 'elderly'
-                          ? 'home.seniorVuln'
-                          : activeFamilyView === 'pregnant'
-                          ? 'home.pregnantVuln'
-                          : activeFamilyView === 'asthma'
-                          ? 'home.asthmaVuln'
+                      k={`home.familyFilter.${
+                        activeFamilyView === 'whole_family'
+                          ? 'all'
                           : activeFamilyView === 'outdoor_worker'
-                          ? 'home.workerVuln'
-                          : 'home.familyVuln'
-                      }
+                          ? 'worker'
+                          : activeFamilyView
+                      }`}
                       layout="inline"
                     />
                   </span>
-                  <span className={!isFullScreenLayout && isCompact && !isGuidanceExpanded ? 'line-clamp-3 inline' : 'inline'}>
-                    {getBandPersonaAdvice(
-                      currentBand.key,
-                      activeFamilyView,
-                      profile.language
-                    )}
-                  </span>
-                  {!isFullScreenLayout && isCompact && (
+                </div>
+                <div className="flex items-center gap-2">
+                  {loadingDecision && !isDecisionTransitioning && (
+                    <span className="text-[11px] text-teal-accent/80 flex items-center gap-1">
+                      <RefreshCw className="w-3 h-3 animate-spin" strokeWidth={1.75} />
+                      <Bi k="home.refining" en="Refining..." layout="inline" />
+                    </span>
+                  )}
+                  <SpeakerButton
+                    id="next_2_hours"
+                    text={
+                      next2HoursText ||
+                      getFallbackNext2Hours(
+                        currentBand.key,
+                        activeFamilyView,
+                        profile.language
+                      )
+                    }
+                    size="sm"
+                    variant="pill"
+                    showLabel
+                  />
+                </div>
+              </div>
+              <AnimatePresence mode="wait">
+                {isDecisionTransitioning ? (
+                  <motion.div
+                    key={`intro-${activeFamilyView}`}
+                    initial={{ opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.25 }}
+                    onClick={() => setIsDecisionTransitioning(false)}
+                    className="py-3 px-1 flex items-center justify-between gap-3 cursor-pointer group"
+                    title="Click to view full decision immediately"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-teal-accent/15 border border-teal-accent/30 flex items-center justify-center text-teal-accent shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                        {activeFamilyView === 'child' ? (
+                          <Baby className="w-5 h-5" strokeWidth={1.75} />
+                        ) : activeFamilyView === 'elderly' ? (
+                          <HeartPulse className="w-5 h-5" strokeWidth={1.75} />
+                        ) : activeFamilyView === 'pregnant' ? (
+                          <Heart className="w-5 h-5" strokeWidth={1.75} />
+                        ) : activeFamilyView === 'asthma' ? (
+                          <Activity className="w-5 h-5" strokeWidth={1.75} />
+                        ) : activeFamilyView === 'outdoor_worker' ? (
+                          <HardHat className="w-5 h-5" strokeWidth={1.75} />
+                        ) : (
+                          <Users className="w-5 h-5" strokeWidth={1.75} />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight flex items-center gap-2">
+                          <span className="truncate">{getNext2HoursIntro(activeFamilyView, profile.language).title}</span>
+                          <span className="flex h-2 w-2 relative shrink-0">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-accent opacity-75" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-accent" />
+                          </span>
+                        </h3>
+                        <p className="text-xs text-muted mt-0.5 truncate font-normal">
+                          {getNext2HoursIntro(activeFamilyView, profile.language).subtitle}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-[10px] text-muted font-medium bg-card-subtle px-2 py-0.5 rounded-full border border-card-border shrink-0 hidden sm:inline-flex">
+                      3s preview
+                    </span>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key={activeFamilyView + '-' + (next2HoursText || '')}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {(() => {
+                      const fallbackText = getFallbackNext2Hours(
+                        currentBand.key,
+                        activeFamilyView,
+                        profile.language,
+                        profile,
+                        new Date().getHours()
+                      );
+                      let fullText = next2HoursText || fallbackText;
+
+                      // Guard against partial or truncated regional responses
+                      if (profile.language !== 'en') {
+                        const rawParts = fullText.split('---EN---');
+                        const rawNative = rawParts[0]?.trim() || '';
+                        const rawEn = rawParts[1]?.trim() || '';
+                        const isDangling = /[\s\u00A0](आणि|आणि\s*$|किंवा|व|तर|पण|और|एवं|तथा|and|or|but)$/i.test(rawNative);
+                        if (!rawEn || isDangling || rawNative.length < 15) {
+                          fullText = fallbackText;
+                        }
+                      }
+
+                      const isCurrentSpeaking = activeSpeakingId === 'next_2_hours';
+                      const parts = fullText.split('---EN---');
+                      const nativePart = parts[0]?.trim();
+                      const enPart = parts[1]?.trim();
+
+                      if (enPart && profile.language !== 'en') {
+                        return (
+                          <div className="space-y-2">
+                            <p className="text-base sm:text-lg text-foreground font-semibold sm:font-medium leading-relaxed">
+                              {renderHighlightedSentences(
+                                nativePart,
+                                isCurrentSpeaking,
+                                currentSentenceIndex,
+                                currentSentences
+                              )}
+                            </p>
+                            <div className="border-t border-teal-accent/20 pt-1.5">
+                              <p className="text-xs sm:text-sm text-muted leading-relaxed font-normal">
+                                {renderHighlightedSentences(
+                                  enPart,
+                                  isCurrentSpeaking,
+                                  currentSentenceIndex,
+                                  currentSentences
+                                )}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <p className="text-base sm:text-lg text-foreground font-semibold sm:font-medium leading-relaxed">
+                          {renderHighlightedSentences(
+                            nativePart || fullText,
+                            isCurrentSpeaking,
+                            currentSentenceIndex,
+                            currentSentences
+                          )}
+                        </p>
+                      );
+                    })()}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </CutoutCard>
+          </div>
+
+          {/* ================= ROW 2: GUIDANCE & ACTIONS ================= */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start w-full mb-4 lg:mb-5">
+            {/* Left Column: Air Quality Guidance & Metrics Card */}
+            <div
+              ref={leftColRef}
+              onWheel={handleLeftCardWheel}
+              className="lg:col-span-5 flex flex-col space-y-4"
+            >
+              <section className="bg-card rounded-card border border-card-border shadow-soft flex flex-col justify-between p-5 sm:p-6 transition-all text-center">
+                {/* Data source and timestamp */}
+                {loadingAir ? (
+                  <div
+                    className="flex items-center justify-center gap-1.5 mb-2.5"
+                    aria-busy="true"
+                    aria-label="Loading air quality source"
+                  >
+                    <div className="h-3.5 w-48 sm:w-56 rounded-md bg-card-border/40 animate-pulse" />
+                    <div className="w-3.5 h-3.5 rounded-full bg-card-border/40 animate-pulse" />
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center gap-1.5 text-xs text-muted max-w-sm sm:max-w-md mx-auto text-center px-2 mb-3">
+                    <span className="line-clamp-2 leading-snug sm:leading-normal">
+                      {airData.dataType === 'measured' && airData.station
+                        ? airData.station.isAverage && (airData.station.stationCount ?? 1) > 1
+                          ? `City average of ${airData.station.stationCount} stations (${airData.station.name}), ${
+                              airData.station.minutesAgo ??
+                              Math.max(
+                                1,
+                                Math.round(
+                                  (Date.now() -
+                                    new Date(airData.station.measuredAtUtc || airData.updatedAt).getTime()) /
+                                    60000
+                                )
+                              )
+                            } min ago`
+                          : `Measured at ${airData.station.name}, ${airData.station.distanceKm} km away, ${
+                              airData.station.minutesAgo ??
+                              Math.max(
+                                1,
+                                Math.round(
+                                  (Date.now() -
+                                    new Date(airData.station.measuredAtUtc || airData.updatedAt).getTime()) /
+                                    60000
+                                )
+                              )
+                            } min ago`
+                        : `Forecast estimate, Open-Meteo, updated ${Math.max(
+                            1,
+                            Math.round((Date.now() - airData.updatedAt) / 60000)
+                          )} min ago`}
+                    </span>
                     <button
                       type="button"
-                      onClick={() => setIsGuidanceExpanded(!isGuidanceExpanded)}
-                      className="ml-1.5 text-[11px] font-semibold text-teal-accent hover:underline cursor-pointer inline-block"
+                      onClick={() => setShowDataCreditModal(true)}
+                      aria-label="View air quality measurement details and data source"
+                      className="inline-flex items-center justify-center p-0.5 rounded-full text-muted/80 hover:text-teal-accent hover:bg-card-subtle transition-colors cursor-pointer shrink-0"
+                      title="Air quality reading details"
                     >
-                      {isGuidanceExpanded ? 'Less' : 'More'}
+                      <Info className="w-3.5 h-3.5" strokeWidth={1.75} />
                     </button>
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            </div>
+                  </div>
+                )}
 
-            {/* Secondary metric chips (US AQI & PM10) */}
-            <div className={`${isFullScreenLayout ? 'mt-2.5 pt-2.5 text-xs' : isCompact ? 'mt-2 pt-2 text-[11px]' : 'mt-4 pt-4 sm:mt-5 sm:pt-5 text-xs'} flex items-center justify-center gap-4 text-muted border-t border-card-border/60 w-full max-w-xs relative z-10 tabular-nums`}>
-              <div>
-                <Term k="aqi">
-                  <span className="text-muted/70 hover:text-teal-accent transition-colors cursor-pointer">
-                    US AQI:{' '}
+                {/* Plain Language Status Line & Persona Advice */}
+                <div className="space-y-2 max-w-lg text-center w-full my-auto">
+                  <p className="text-sm sm:text-base font-medium text-foreground leading-relaxed">
+                    {currentBand.statusLine}
+                  </p>
+
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeFamilyView}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
+                      className="px-3.5 py-2 rounded-xl bg-card-subtle border border-card-border text-xs leading-relaxed text-muted text-center"
+                    >
+                      <span className="font-semibold text-teal-accent mr-1 inline-block">
+                        <Bi
+                          k={
+                            activeFamilyView === 'child'
+                              ? 'home.childVuln'
+                              : activeFamilyView === 'elderly'
+                              ? 'home.seniorVuln'
+                              : activeFamilyView === 'pregnant'
+                              ? 'home.pregnantVuln'
+                              : activeFamilyView === 'asthma'
+                              ? 'home.asthmaVuln'
+                              : activeFamilyView === 'outdoor_worker'
+                              ? 'home.workerVuln'
+                              : 'home.familyVuln'
+                          }
+                          layout="inline"
+                        />
+                      </span>
+                      <span className={!isFullScreenLayout && isCompact && !isGuidanceExpanded ? 'line-clamp-3 inline' : 'inline'}>
+                        {getBandPersonaAdvice(
+                          currentBand.key,
+                          activeFamilyView,
+                          profile.language
+                        )}
+                      </span>
+                      {!isFullScreenLayout && isCompact && (
+                        <button
+                          type="button"
+                          onClick={() => setIsGuidanceExpanded(!isGuidanceExpanded)}
+                          className="ml-1.5 text-[11px] font-semibold text-teal-accent hover:underline cursor-pointer inline-block"
+                        >
+                          {isGuidanceExpanded ? 'Less' : 'More'}
+                        </button>
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                {/* Secondary metric chips (US AQI & PM10) */}
+                <div className="mt-4 pt-3 flex items-center justify-center gap-4 text-xs text-muted border-t border-card-border/60 w-full relative z-10 tabular-nums">
+                  <div>
+                    <Term k="aqi">
+                      <span className="text-muted/70 hover:text-teal-accent transition-colors cursor-pointer">
+                        US AQI:{' '}
+                        <span className="font-semibold text-foreground">
+                          <CountUp to={airData.current.us_aqi} duration={1.0} />
+                        </span>{' '}
+                        <span className="text-[10px] text-muted/60 hover:underline">(different scale)</span>
+                      </span>
+                    </Term>
+                  </div>
+                  <div className="w-1 h-1 rounded-full bg-card-border" />
+                  <div>
+                    <span className="text-muted/70">
+                      <Term k="pm10"><Bi k="home.pm10Label" en="PM10" /></Term>:{' '}
+                    </span>
                     <span className="font-semibold text-foreground">
-                      <CountUp to={airData.current.us_aqi} duration={1.0} />
-                    </span>{' '}
-                    <span className="text-[10px] text-muted/60 hover:underline">(different scale)</span>
-                  </span>
-                </Term>
-              </div>
-              <div className="w-1 h-1 rounded-full bg-card-border" />
-              <div>
-                <span className="text-muted/70">
-                  <Term k="pm10"><Bi k="home.pm10Label" en="PM10" /></Term>:{' '}
-                </span>
-                <span className="font-semibold text-foreground">
-                  <CountUp to={airData.current.pm10} duration={1.0} /> <Term k="ug_m3">µg/m³</Term>
-                </span>
-              </div>
+                      <CountUp to={airData.current.pm10} duration={1.0} /> <Term k="ug_m3">µg/m³</Term>
+                    </span>
+                  </div>
+                </div>
+              </section>
             </div>
-          </section>
-        </div>
 
             {/* Right Column: Decisions, Top Actions, and Hourly Forecast */}
             <div
@@ -1943,185 +2135,11 @@ export function HomeScreen() {
               role="region"
               id="recommendations-container" aria-label="Recommendations"
               onKeyDown={handleRightColKeyDown}
-              className={`min-w-0 max-w-full lg:col-span-7 ${
-                isFullScreenLayout
-                  ? 'space-y-3 lg:space-y-3 h-auto pb-0 self-stretch'
-                  : 'space-y-4 lg:space-y-4 h-full min-h-0 lg:overflow-y-auto lg:overscroll-contain pb-8 lg:pb-32'
-              } lg:pr-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-accent/70 focus-visible:ring-offset-2 rounded-2xl desktop-scroll-slim`}
+              className="min-w-0 max-w-full lg:col-span-7 space-y-4 lg:pr-1 lg:max-h-[460px] lg:overflow-y-auto desktop-scroll-slim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-accent/70 focus-visible:ring-offset-2 rounded-2xl"
             >
-
-      {/* "Next 2 Hours" Clear Decision Card */}
-      <SpotlightCard
-        id={`family-tabpanel-${activeFamilyView}`}
-        role="tabpanel"
-        aria-labelledby={`family-tab-${activeFamilyView}`}
-        spotlightColor="rgba(45, 212, 191, 0.14)"
-        className="scroll-mt-4 bg-card rounded-card border border-teal-accent/25 p-5 shadow-soft"
-      >
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-teal-accent" strokeWidth={1.75} />
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-teal-accent">
-              <Bi k="home.nextTwoHours" layout="inline" />
-            </h2>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-teal-accent/15 text-teal-accent font-semibold border border-teal-accent/30 capitalize">
-              <Bi
-                k={`home.familyFilter.${
-                  activeFamilyView === 'whole_family'
-                    ? 'all'
-                    : activeFamilyView === 'outdoor_worker'
-                    ? 'worker'
-                    : activeFamilyView
-                }`}
-                layout="inline"
-              />
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            {loadingDecision && !isDecisionTransitioning && (
-              <span className="text-[11px] text-teal-accent/80 flex items-center gap-1">
-                <RefreshCw className="w-3 h-3 animate-spin" strokeWidth={1.75} />
-                <Bi k="home.refining" en="Refining..." layout="inline" />
-              </span>
-            )}
-            <SpeakerButton
-              id="next_2_hours"
-              text={
-                next2HoursText ||
-                getFallbackNext2Hours(
-                  currentBand.key,
-                  activeFamilyView,
-                  profile.language
-                )
-              }
-              size="sm"
-              variant="pill"
-              showLabel
-            />
-          </div>
-        </div>
-        <AnimatePresence mode="wait">
-          {isDecisionTransitioning ? (
-            <motion.div
-              key={`intro-${activeFamilyView}`}
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.25 }}
-              onClick={() => setIsDecisionTransitioning(false)}
-              className="py-3 px-1 flex items-center justify-between gap-3 cursor-pointer group"
-              title="Click to view full decision immediately"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-teal-accent/15 border border-teal-accent/30 flex items-center justify-center text-teal-accent shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                  {activeFamilyView === 'child' ? (
-                    <Baby className="w-5 h-5" strokeWidth={1.75} />
-                  ) : activeFamilyView === 'elderly' ? (
-                    <HeartPulse className="w-5 h-5" strokeWidth={1.75} />
-                  ) : activeFamilyView === 'pregnant' ? (
-                    <Heart className="w-5 h-5" strokeWidth={1.75} />
-                  ) : activeFamilyView === 'asthma' ? (
-                    <Activity className="w-5 h-5" strokeWidth={1.75} />
-                  ) : activeFamilyView === 'outdoor_worker' ? (
-                    <HardHat className="w-5 h-5" strokeWidth={1.75} />
-                  ) : (
-                    <Users className="w-5 h-5" strokeWidth={1.75} />
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight flex items-center gap-2">
-                    <span className="truncate">{getNext2HoursIntro(activeFamilyView, profile.language).title}</span>
-                    <span className="flex h-2 w-2 relative shrink-0">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-accent opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-accent" />
-                    </span>
-                  </h3>
-                  <p className="text-xs text-muted mt-0.5 truncate font-normal">
-                    {getNext2HoursIntro(activeFamilyView, profile.language).subtitle}
-                  </p>
-                </div>
-              </div>
-              <span className="text-[10px] text-muted font-medium bg-card-subtle px-2 py-0.5 rounded-full border border-card-border shrink-0 hidden sm:inline-flex">
-                3s preview
-              </span>
-            </motion.div>
-          ) : (
-            <motion.div
-              key={activeFamilyView + '-' + (next2HoursText || '')}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-            >
-              {(() => {
-                const fallbackText = getFallbackNext2Hours(
-                  currentBand.key,
-                  activeFamilyView,
-                  profile.language,
-                  profile,
-                  new Date().getHours()
-                );
-                let fullText = next2HoursText || fallbackText;
-
-                // Guard against partial or truncated regional responses
-                if (profile.language !== 'en') {
-                  const rawParts = fullText.split('---EN---');
-                  const rawNative = rawParts[0]?.trim() || '';
-                  const rawEn = rawParts[1]?.trim() || '';
-                  const isDangling = /[\s\u00A0](आणि|आणि\s*$|किंवा|व|तर|पण|और|एवं|तथा|and|or|but)$/i.test(rawNative);
-                  if (!rawEn || isDangling || rawNative.length < 15) {
-                    fullText = fallbackText;
-                  }
-                }
-
-                const isCurrentSpeaking = activeSpeakingId === 'next_2_hours';
-                const parts = fullText.split('---EN---');
-                const nativePart = parts[0]?.trim();
-                const enPart = parts[1]?.trim();
-
-                if (enPart && profile.language !== 'en') {
-                  return (
-                    <div className="space-y-2">
-                      <p className="text-base sm:text-lg text-foreground font-semibold sm:font-medium leading-relaxed">
-                        {renderHighlightedSentences(
-                          nativePart,
-                          isCurrentSpeaking,
-                          currentSentenceIndex,
-                          currentSentences
-                        )}
-                      </p>
-                      <div className="border-t border-teal-accent/20 pt-1.5">
-                        <p className="text-xs sm:text-sm text-muted leading-relaxed font-normal">
-                          {renderHighlightedSentences(
-                            enPart,
-                            isCurrentSpeaking,
-                            currentSentenceIndex,
-                            currentSentences
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                }
-
-                return (
-                  <p className="text-base sm:text-lg text-foreground font-semibold sm:font-medium leading-relaxed">
-                    {renderHighlightedSentences(
-                      nativePart || fullText,
-                      isCurrentSpeaking,
-                      currentSentenceIndex,
-                      currentSentences
-                    )}
-                  </p>
-                );
-              })()}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </SpotlightCard>
 
       {/* Top 3 Actions with Cost Tags */}
-      <section id="top-actions-section" className="space-y-3 scroll-mt-4">
+      <section id="top-actions-section" className="space-y-3 scroll-mt-4 px-1">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">
@@ -2242,16 +2260,13 @@ export function HomeScreen() {
       </AnimatePresence>
     </section>
 
-      {/* 24-Hour Forecast Strip (Renders in Right Column in normal desktop / mobile mode) */}
-      {!isFullScreenLayout && renderForecastCard()}
+      {/* Top Actions ends */}
     </div>
+  </div>
 
-    {/* In Full-Screen Desktop Mode, 24-Hour Forecast sits at the bottom spanning across BOTH cards */}
-    {isFullScreenLayout && (
-      <div className="hidden lg:block lg:col-span-12 w-full pt-1">
-        {renderForecastCard()}
-      </div>
-    )}
+  {/* ================= ROW 3: 24-HOUR FORECAST & AIR SPREAD ================= */}
+  <div className="w-full pt-1 mb-4 lg:mb-6">
+    {renderForecastCard()}
   </div>
 </div>
       </div>

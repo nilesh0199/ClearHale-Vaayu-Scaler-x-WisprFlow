@@ -75,17 +75,22 @@ export function ClearhaleLockup({
       )}
 
       <div className="flex flex-col justify-center">
-        <span
-          className={`font-semibold tracking-tight leading-none lowercase ${textClass} ${
-            variant === 'dark'
-              ? 'text-white'
-              : variant === 'light'
-              ? 'text-stone-900'
-              : 'text-foreground'
-          }`}
-        >
-          clearhale
-        </span>
+        <div className="flex items-baseline gap-1.5">
+          <span
+            className={`font-semibold tracking-tight leading-none lowercase ${textClass} ${
+              variant === 'dark'
+                ? 'text-white'
+                : variant === 'light'
+                ? 'text-stone-900'
+                : 'text-foreground'
+            }`}
+          >
+            clearhale
+          </span>
+          <span className="font-light tracking-wide text-xs text-teal-accent leading-none">
+            vayu
+          </span>
+        </div>
         {subtitle && (
           <span
             className={`mt-1 font-normal leading-none ${subtitleClass} ${

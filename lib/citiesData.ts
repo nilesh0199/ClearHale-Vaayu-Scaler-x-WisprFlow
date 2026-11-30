@@ -115,6 +115,7 @@ export const ALL_CITIES_CATALOG: ExtendedCityLocation[] = [
   { name: 'Dhule', lat: 20.9042, lon: 74.7749, admin: 'Maharashtra', country: 'India' },
   { name: 'Ahmednagar', lat: 19.0948, lon: 74.7480, admin: 'Maharashtra', country: 'India', aliases: ['Ahilyanagar'] },
   { name: 'Chandrapur', lat: 19.9615, lon: 79.2961, admin: 'Maharashtra', country: 'India' },
+  { name: 'Gadchandur', lat: 19.7340, lon: 79.1760, admin: 'Maharashtra', country: 'India', aliases: ['Gadchandur', 'Korpana', 'Chandur', 'Manikgarh'] },
   { name: 'Parbhani', lat: 19.2686, lon: 76.7708, admin: 'Maharashtra', country: 'India' },
   { name: 'Jalna', lat: 19.8347, lon: 75.8816, admin: 'Maharashtra', country: 'India' },
   { name: 'Bhiwandi', lat: 19.3002, lon: 73.0635, admin: 'Maharashtra', country: 'India' },
@@ -674,7 +675,87 @@ export function findNearestCatalogCity(lat: number, lon: number): CityLocation {
 export async function reverseGeocodeLocation(lat: number, lon: number): Promise<CityLocation> {
   const nearest = findNearestCatalogCity(lat, lon);
 
-  // 1. Try public reverse geocoder with a 2-second timeout
+  // If coordinates are within 5 km of an exact catalog city (e.g., Gadchandur, Chandrapur),
+  // return the catalog city name immediately to guarantee authentic local identification
+  const toRad = (x: number) => (x * Math.PI) / 180;
+  const dLat = toRad(lat - nearest.lat);
+  const dLon = toRad(lon - nearest.lon);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat)) * Math.cos(toRad(nearest.lat)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const distToCatalog = 2 * 6371 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  if (distToCatalog <= 5.0) {
+    const displayName =
+      nearest.admin && !nearest.name.toLowerCase().includes(nearest.admin.toLowerCase())
+        ? `${nearest.name}, ${nearest.admin}`
+        : nearest.name;
+    return {
+      name: displayName,
+      lat,
+      lon,
+      admin: nearest.admin,
+      country: nearest.country || 'India',
+    };
+  }
+
+  // 1. Try OpenStreetMap Nominatim reverse geocoder first
+  // Highly accurate for Indian towns, tehsils, and villages (e.g. Gadchandur instead of just Korpana)
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2000);
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`,
+      {
+        headers: { 'User-Agent': 'ClearHaleVayu/1.0 (vayu@clearhale.in)' },
+        signal: ctrl.signal,
+      }
+    );
+    clearTimeout(timer);
+
+    if (res.ok) {
+      const data = await res.json();
+      const addr = data.address || {};
+      const rawTownOrVillage =
+        addr.town ||
+        addr.village ||
+        addr.suburb ||
+        addr.hamlet ||
+        addr.neighbourhood ||
+        addr.city ||
+        '';
+      const rawDistrictOrState =
+        addr.state_district ||
+        addr.county ||
+        addr.state ||
+        nearest.admin ||
+        '';
+      const country = addr.country || nearest.country || 'India';
+
+      if (rawTownOrVillage && !rawTownOrVillage.toLowerCase().includes('unnamed')) {
+        const cleanTown = rawTownOrVillage.trim();
+        const cleanAdmin = rawDistrictOrState
+          .replace(/\s*Taluka/i, '')
+          .replace(/\s*District/i, '')
+          .trim();
+        const displayName =
+          cleanAdmin && !cleanTown.toLowerCase().includes(cleanAdmin.toLowerCase())
+            ? `${cleanTown}, ${cleanAdmin}`
+            : cleanTown;
+        return {
+          name: displayName,
+          lat,
+          lon,
+          admin: cleanAdmin || nearest.admin,
+          country,
+        };
+      }
+    }
+  } catch {
+    // Fall through to BigDataCloud
+  }
+
+  // 2. Try BigDataCloud reverse geocoder as backup (inspecting locality and city)
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 2000);
@@ -686,11 +767,10 @@ export async function reverseGeocodeLocation(lat: number, lon: number): Promise<
 
     if (res.ok) {
       const data = await res.json();
-      const rawCity = data.city || '';
+      const rawCity = data.locality || data.city || '';
       const rawAdmin = data.principalSubdivision || nearest.admin || '';
       const country = data.countryName || nearest.country || 'India';
 
-      // If a specific, recognized city name is returned, use it
       if (
         rawCity &&
         !rawCity.toLowerCase().includes('unnamed') &&
@@ -710,11 +790,11 @@ export async function reverseGeocodeLocation(lat: number, lon: number): Promise<
         };
       }
     }
-  } catch (err) {
+  } catch {
     // Fall through to offline catalog fallback
   }
 
-  // 2. Offline fallback: nearest catalog city with exact coordinates preserved
+  // 3. Offline fallback: nearest catalog city with exact coordinates preserved
   const displayName =
     nearest.admin && !nearest.name.toLowerCase().includes(nearest.admin.toLowerCase())
       ? `${nearest.name}, ${nearest.admin}`

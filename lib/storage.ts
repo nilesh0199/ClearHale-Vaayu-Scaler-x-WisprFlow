@@ -113,6 +113,7 @@ export function resetAllStoredData(): void {
   try {
     localStorage.removeItem(PROFILE_KEY);
     localStorage.removeItem(LEGACY_PROFILE_KEY);
+    localStorage.removeItem('clearhale_onboarding_completed');
     localStorage.removeItem('clearhale_family_view');
     localStorage.removeItem('clearhale_last_reading_cache');
     localStorage.removeItem('vayu_last_reading_cache');
@@ -122,6 +123,8 @@ export function resetAllStoredData(): void {
     localStorage.removeItem('clearhale_last_severe_alert');
     localStorage.removeItem('clearhale_notifications_prompted');
     localStorage.removeItem('clearhale_notifications_enabled');
+    localStorage.removeItem('clearhale_learn_tab');
+    localStorage.removeItem('clearhale_highlight_term');
     sessionStorage.removeItem('vayu_had_fallback_tip');
     sessionStorage.removeItem('clearhale_had_fallback_tip');
   } catch (err) {
