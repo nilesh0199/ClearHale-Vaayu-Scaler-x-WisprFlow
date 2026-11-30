@@ -152,8 +152,8 @@ Where $\eta$ is target fractional reduction (e.g. $0.80$ for $80\%$), $V$ is roo
 
 1. **Clone & Install**:
    ```bash
-   git clone https://github.com/nilesh0199/ClearHale.git
-   cd ClearHale
+   git clone https://github.com/nilesh0199/ClearHale-Vaayu-Scaler-x-WisprFlow.git
+   cd ClearHale-Vaayu-Scaler-x-WisprFlow
    npm install
    ```
 

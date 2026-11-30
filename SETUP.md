@@ -24,8 +24,8 @@ npm -v
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/nilesh0199/ClearHale.git
-   cd ClearHale
+   git clone https://github.com/nilesh0199/ClearHale-Vaayu-Scaler-x-WisprFlow.git
+   cd ClearHale-Vaayu-Scaler-x-WisprFlow
    ```
 
 2. **Install project dependencies**:
